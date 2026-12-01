@@ -8,7 +8,7 @@
 
 前往 [GitHub Releases](https://github.com/Starlevin/LingQian-Android/releases/tag/v0.1.0-alpha)，下载 `LingQian-v0.1.0-debug.apk`，发送到 Android 手机并安装。
 
-当前仓库为 **Private**，只有具备访问权限并登录 GitHub 的账号能打开下载页面。
+当前仓库为 **公开仓库**（Public），任何人无需登录即可打开下载页面。
 
 ## 功能（已实现代码，待真机验证）
 
@@ -39,7 +39,7 @@ chmod +x ./gradlew
 
 本地编译出的 APK：`app/build/outputs/apk/debug/app-debug.apk`。
 
-GitHub Actions 中的 `Android Debug Build` 工作流为 **手动触发**（workflow_dispatch），不会因每次推送而自动占用云端构建时间。
+GitHub Actions 中的 `Android Debug Build` 工作流会在推送到 `main`、提交 Pull Request 时自动运行，也可 **手动触发**（workflow_dispatch）；自动运行包含构建、单元测试与 Lint。
 
 ## 已知限制
 
