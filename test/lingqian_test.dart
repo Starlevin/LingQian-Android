@@ -161,6 +161,29 @@ void main() {
         'v0.6.0-beta.1',
       );
     });
+
+    test('expanded_assets HTML 解析优先选择 arm64 APK', () {
+      const sampleHtml = '''
+        <a href="/Starlevin/LingQian-Android/releases/download/v0.5.1/LingQian-v0.5.1-armeabi-v7a-release.apk">v7a</a>
+        <a href="/Starlevin/LingQian-Android/releases/download/v0.5.1/LingQian-v0.5.1-arm64-v8a-release.apk">arm64</a>
+        <a href="/Starlevin/LingQian-Android/releases/download/v0.5.1/LingQian-v0.5.1-x86_64-release.apk">x64</a>
+      ''';
+      final picked = UpdateService.parseExpandedAssetsHtml(
+        sampleHtml,
+        'Starlevin',
+        'LingQian-Android',
+      );
+      expect(picked, isNotNull);
+      expect(
+        picked!.$1,
+        'https://github.com/Starlevin/LingQian-Android/releases/download/v0.5.1/LingQian-v0.5.1-arm64-v8a-release.apk',
+      );
+      expect(picked.$2, 'LingQian-v0.5.1-arm64-v8a-release.apk');
+      expect(
+        UpdateService.parseExpandedAssetsHtml('<div>no apk</div>', 'Starlevin', 'LingQian-Android'),
+        isNull,
+      );
+    });
   });
 
   group('LingQianController.saveManualAccount', () {

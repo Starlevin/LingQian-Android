@@ -109,7 +109,7 @@ class ReleaseInfo {
 }
 
 class UpdateService {
-  static const String currentVersionString = '0.5.0';
+  static const String currentVersionString = '0.5.1';
   static const String repoOwner = 'Starlevin';
   static const String repoName = 'LingQian-Android';
   static const MethodChannel _channel =
@@ -201,18 +201,87 @@ class UpdateService {
       final releaseUrl = location.startsWith('https://')
           ? location
           : 'https://github.com/$repoOwner/$repoName/releases/tag/$tag';
+      // API 限流时继续探测网页 expanded_assets，保证应用内仍可直接下载安装 APK
+      final fallbackAsset = await _fetchExpandedAssetsApk(tag);
       return ReleaseInfo(
         tagName: tag,
         version: ver,
         title: tag,
-        notes: '已通过 GitHub 网页回退检测到版本（API 当前限流，可前往发布页下载 APK）',
+        notes: fallbackAsset != null
+            ? '已通过 GitHub 网页回退检测到版本并解析直装包（API 当前限流，可直接在应用内下载安装）。'
+            : '已通过 GitHub 网页回退检测到版本（API 当前限流，可前往发布页下载 APK）。',
         htmlUrl: releaseUrl,
         isPreRelease: ver.isPreRelease,
         publishedAt: '',
+        apkUrl: fallbackAsset?.$1,
+        apkName: fallbackAsset?.$2,
       );
     } finally {
       client.close(force: true);
     }
+  }
+
+  /// Fetches GitHub's /releases/expanded_assets/<tag> HTML snippet (not subject to REST API rate limit).
+  Future<(String, String)?> _fetchExpandedAssetsApk(String tag) async {
+    final uri = Uri.https(
+      'github.com',
+      '/$repoOwner/$repoName/releases/expanded_assets/$tag',
+    );
+    final client = HttpClient()
+      ..connectionTimeout = const Duration(seconds: 10);
+    try {
+      final req = await client.getUrl(uri);
+      req.headers.set(
+        HttpHeaders.userAgentHeader,
+        'LingQian-Android/$currentVersionString',
+      );
+      final resp = await req.close().timeout(const Duration(seconds: 10));
+      if (resp.statusCode != 200) {
+        await resp.drain<void>();
+        return null;
+      }
+      final html = await utf8.decodeStream(resp);
+      return parseExpandedAssetsHtml(html, repoOwner, repoName);
+    } catch (_) {
+      return null;
+    } finally {
+      client.close(force: true);
+    }
+  }
+
+  /// Pure helper for picking the best APK download URL from GitHub expanded_assets HTML.
+  static (String, String)? parseExpandedAssetsHtml(
+    String html,
+    String owner,
+    String repo,
+  ) {
+    final pattern = RegExp(
+      'href="(/${RegExp.escape(owner)}/${RegExp.escape(repo)}/releases/download/[^"]+\\.apk)"',
+      caseSensitive: false,
+    );
+    final paths = pattern
+        .allMatches(html)
+        .map((m) => m.group(1)!)
+        .toList();
+    if (paths.isEmpty) return null;
+
+    String chosen = paths.first;
+    for (final p in paths) {
+      if (p.toLowerCase().contains('arm64')) {
+        chosen = p;
+        break;
+      }
+    }
+    if (!chosen.toLowerCase().contains('arm64')) {
+      for (final p in paths) {
+        if (p.toLowerCase().contains('universal')) {
+          chosen = p;
+          break;
+        }
+      }
+    }
+    final name = Uri.decodeComponent(chosen.split('/').last);
+    return ('https://github.com$chosen', name);
   }
 
   /// Pure function for easy unit testing: filters drafts/channel and picks highest SemVer.
