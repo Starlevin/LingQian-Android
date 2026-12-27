@@ -13,7 +13,7 @@ import 'state/appearance_controller.dart';
 import 'state/lingqian_controller.dart';
 import 'state/update_controller.dart';
 
-void main() {
+Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   FlutterError.onError = (details) {
     FlutterError.presentError(details);
@@ -23,11 +23,16 @@ void main() {
     return true;
   };
   SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
-  runApp(const LingQianApp());
+  // 首帧前预读取主题与玻璃档位，避免从浅色闪烁到深色
+  final appearance = AppearanceController();
+  await appearance.load();
+  runApp(LingQianApp(appearance: appearance));
 }
 
 class LingQianApp extends StatefulWidget {
-  const LingQianApp({super.key});
+  const LingQianApp({super.key, required this.appearance});
+
+  final AppearanceController appearance;
 
   @override
   State<LingQianApp> createState() => _LingQianAppState();
@@ -42,7 +47,7 @@ class _LingQianAppState extends State<LingQianApp> {
   void initState() {
     super.initState();
     _controller = LingQianController();
-    _appearance = AppearanceController()..load();
+    _appearance = widget.appearance;
     _update = UpdateController()..initAndAutoCheck();
   }
 

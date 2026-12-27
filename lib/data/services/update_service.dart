@@ -109,7 +109,7 @@ class ReleaseInfo {
 }
 
 class UpdateService {
-  static const String currentVersionString = '0.5.2';
+  static const String currentVersionString = '0.5.3';
   static const String repoOwner = 'Starlevin';
   static const String repoName = 'LingQian-Android';
   static const MethodChannel _channel =
