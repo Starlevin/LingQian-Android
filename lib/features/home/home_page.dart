@@ -47,7 +47,7 @@ class HomePage extends StatelessWidget {
           padding.bottom + 24,
         ),
         children: [
-          // 顶部极简商业化标题栏
+          // 顶部极简商业化标题栏（与 v0.4.3 保持一致）
           Row(
             children: [
               Expanded(
@@ -60,7 +60,7 @@ class HomePage extends StatelessWidget {
                     ),
                     const SizedBox(height: 2),
                     Text(
-                      '本机加密存储 · 无云服务器 · 支持 ${ProviderCatalog.all.length} 大平台',
+                      '本机加密存储 · 无云服务器',
                       style: AppType.caption.copyWith(color: p.textTertiary),
                     ),
                   ],
@@ -95,7 +95,7 @@ class HomePage extends StatelessWidget {
             const SizedBox(height: 12),
           ],
 
-          // 核心 KPI 概览面板
+          // 核心 KPI 概览面板（商业化极简层次）
           CleanPanelCard(
             padding: const EdgeInsets.all(18),
             child: Column(
@@ -203,14 +203,14 @@ class HomePage extends StatelessWidget {
 
           const SizedBox(height: 12),
 
-          // 多平台快捷入口（2×2 极简网格）
+          // 双列对称入口（恢复 v0.4.3 极简克制比例）
           Row(
             children: [
               Expanded(
                 child: _PlatformAddTile(
                   title: 'WorkBuddy',
-                  subtitle: '国内版一键授权',
-                  accent: ProviderCatalog.colorOf('workbuddy'),
+                  subtitle: '国内版授权',
+                  icon: Icons.add_rounded,
                   disabled: controller.activeAuthSession != null,
                   onTap: () => controller.startLogin('workbuddy'),
                 ),
@@ -218,41 +218,9 @@ class HomePage extends StatelessWidget {
               const SizedBox(width: 10),
               Expanded(
                 child: _PlatformAddTile(
-                  title: 'WB 国际版',
-                  subtitle: 'workbuddy.ai',
-                  accent: ProviderCatalog.colorOf('workbuddy-intl'),
-                  disabled: controller.activeAuthSession != null,
-                  onTap: () => controller.startLogin('workbuddy-intl'),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 10),
-          Row(
-            children: [
-              Expanded(
-                child: _PlatformAddTile(
-                  title: 'Trae CN',
-                  subtitle: '每日积分签到',
-                  accent: ProviderCatalog.colorOf('trae-cn'),
-                  disabled: false,
-                  onTap: () {
-                    final spec = ProviderCatalog.find('trae-cn')!;
-                    showCredentialDialog(
-                      context,
-                      controller: controller,
-                      spec: spec,
-                    );
-                  },
-                ),
-              ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: _PlatformAddTile(
-                  title: '更多平台',
-                  subtitle: '灵犀/小浣熊/中转站…',
+                  title: '添加平台',
+                  subtitle: '全部 ${ProviderCatalog.all.length} 个支持',
                   icon: Icons.apps_rounded,
-                  accent: p.brand,
                   disabled: false,
                   onTap: () => showAddPlatformSheet(
                     context,
@@ -279,27 +247,13 @@ class HomePage extends StatelessWidget {
                 style: AppType.sectionTitle.copyWith(color: p.textPrimary),
               ),
               const Spacer(),
-              TextButton.icon(
-                style: TextButton.styleFrom(
-                  visualDensity: VisualDensity.compact,
-                  padding: const EdgeInsets.symmetric(horizontal: 8),
-                ),
-                onPressed: () => showAddPlatformSheet(
-                  context,
-                  controller: controller,
-                ),
-                icon: Icon(Icons.add_rounded, size: 17, color: p.brand),
-                label: Text(
-                  '添加账号',
-                  style: AppType.caption.copyWith(
-                    color: p.brand,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
+              Text(
+                '$total 个',
+                style: AppType.caption.copyWith(color: p.textTertiary),
               ),
             ],
           ),
-          const SizedBox(height: 6),
+          const SizedBox(height: 10),
 
           if (controller.loading)
             const Padding(
@@ -323,7 +277,7 @@ class HomePage extends StatelessWidget {
                   ),
                   const SizedBox(height: 4),
                   Text(
-                    '点击上方快捷入口或「更多平台」，支持 WorkBuddy 国内/国际、Trae CN、WPS 灵犀、小浣熊、LobsterAI、NewAPI 中转站与 Qoder CN。',
+                    '点击上方 WorkBuddy 一键授权，或点「添加平台」录入国际版、Trae、WPS 灵犀、小浣熊、LobsterAI、中转站等账号。',
                     textAlign: TextAlign.center,
                     style: AppType.secondary.copyWith(color: p.textSecondary),
                   ),
@@ -361,7 +315,7 @@ class HomePage extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 4),
             child: Text(
-              '提示：所有账号凭据仅保存在本机 Android Keystore 中，后台定时巡检与前台使用同一套加密库。',
+              '提示：所有凭据仅保存在本机 Android Keystore 中，前台与后台巡检共用同一套加密库。',
               style: AppType.caption.copyWith(color: p.textTertiary),
             ),
           ),
@@ -495,18 +449,16 @@ class _PlatformAddTile extends StatelessWidget {
   const _PlatformAddTile({
     required this.title,
     required this.subtitle,
-    required this.accent,
+    required this.icon,
     required this.disabled,
     required this.onTap,
-    this.icon = Icons.add_rounded,
   });
 
   final String title;
   final String subtitle;
-  final Color accent;
+  final IconData icon;
   final bool disabled;
   final VoidCallback onTap;
-  final IconData icon;
 
   @override
   Widget build(BuildContext context) {
@@ -522,17 +474,17 @@ class _PlatformAddTile extends StatelessWidget {
               },
         borderRadius: BorderRadius.circular(AppSpace.radiusCard),
         child: CleanPanelCard(
-          padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 12),
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
           child: Row(
             children: [
               Container(
                 width: 34,
                 height: 34,
                 decoration: BoxDecoration(
-                  color: accent.withValues(alpha: 0.12),
+                  color: p.brandSoft,
                   borderRadius: BorderRadius.circular(10),
                 ),
-                child: Icon(icon, size: 19, color: accent),
+                child: Icon(icon, size: 19, color: p.brand),
               ),
               const SizedBox(width: 10),
               Expanded(
@@ -673,10 +625,9 @@ class _AccountRow extends StatelessWidget {
       AccountStatusTone.error => AppColors.danger,
       AccountStatusTone.pending => AppColors.warning,
     };
-    final badgeColor = ProviderCatalog.colorOf(account.provider);
 
     return Padding(
-      padding: const EdgeInsets.fromLTRB(14, 13, 8, 13),
+      padding: const EdgeInsets.fromLTRB(16, 14, 8, 14),
       child: Row(
         children: [
           Container(
@@ -696,7 +647,7 @@ class _AccountRow extends StatelessWidget {
               color: statusColor,
             ),
           ),
-          const SizedBox(width: 11),
+          const SizedBox(width: 12),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -718,15 +669,15 @@ class _AccountRow extends StatelessWidget {
                         vertical: 2,
                       ),
                       decoration: BoxDecoration(
-                        color: badgeColor.withValues(alpha: 0.11),
+                        color: p.surfaceAlt,
                         borderRadius: BorderRadius.circular(6),
                       ),
                       child: Text(
                         account.providerShort,
                         style: TextStyle(
                           fontSize: 10.5,
-                          fontWeight: FontWeight.w600,
-                          color: badgeColor,
+                          fontWeight: FontWeight.w500,
+                          color: p.textSecondary,
                         ),
                       ),
                     ),
@@ -746,14 +697,14 @@ class _AccountRow extends StatelessWidget {
               ],
             ),
           ),
-          const SizedBox(width: 6),
+          const SizedBox(width: 8),
           SizedBox(
             height: 34,
             child: FilledButton.tonal(
               style: FilledButton.styleFrom(
                 backgroundColor: p.brandSoft,
                 foregroundColor: p.brand,
-                padding: const EdgeInsets.symmetric(horizontal: 11),
+                padding: const EdgeInsets.symmetric(horizontal: 12),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(10),
                 ),
@@ -789,12 +740,12 @@ class _AccountRow extends StatelessWidget {
               if (value == 'edit') onEdit();
               if (value == 'remove') onRemove();
             },
-            itemBuilder: (ctx) => [
-              const PopupMenuItem(
+            itemBuilder: (ctx) => const [
+              PopupMenuItem(
                 value: 'edit',
                 child: Text('更新凭据 / 重新授权'),
               ),
-              const PopupMenuItem(
+              PopupMenuItem(
                 value: 'remove',
                 child: Text(
                   '移除账号',

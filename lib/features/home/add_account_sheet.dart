@@ -6,7 +6,7 @@ import '../../data/models/provider_catalog.dart';
 import '../../data/models/sign_account.dart';
 import '../../state/lingqian_controller.dart';
 
-/// 弹出全部 AI 签到平台选择抽屉。
+/// 弹出全部 AI 签到平台选择抽屉（严格遵循商业化单色极简设计）。
 Future<void> showAddPlatformSheet(
   BuildContext context, {
   required LingQianController controller,
@@ -25,8 +25,8 @@ Future<void> showAddPlatformSheet(
           .toList();
 
       return DraggableScrollableSheet(
-        initialChildSize: 0.78,
-        minChildSize: 0.5,
+        initialChildSize: 0.76,
+        minChildSize: 0.48,
         maxChildSize: 0.92,
         expand: false,
         builder: (context, scrollController) => Container(
@@ -38,7 +38,7 @@ Future<void> showAddPlatformSheet(
             children: [
               const SizedBox(height: 10),
               Container(
-                width: 38,
+                width: 36,
                 height: 4,
                 decoration: BoxDecoration(
                   color: p.divider,
@@ -46,7 +46,7 @@ Future<void> showAddPlatformSheet(
                 ),
               ),
               Padding(
-                padding: const EdgeInsets.fromLTRB(20, 14, 16, 8),
+                padding: const EdgeInsets.fromLTRB(20, 14, 14, 10),
                 child: Row(
                   children: [
                     Expanded(
@@ -54,15 +54,15 @@ Future<void> showAddPlatformSheet(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            '添加 AI 签到平台',
+                            '添加平台账号',
                             style: AppType.cardTitle.copyWith(
-                              fontSize: 18,
+                              fontSize: 17.5,
                               color: p.textPrimary,
                             ),
                           ),
                           const SizedBox(height: 2),
                           Text(
-                            '所有凭据仅在本机 Keystore AES-GCM 加密保存',
+                            '凭据仅在本机 Keystore AES-GCM 加密保存',
                             style: AppType.caption.copyWith(
                               color: p.textTertiary,
                             ),
@@ -81,54 +81,46 @@ Future<void> showAddPlatformSheet(
               Expanded(
                 child: ListView(
                   controller: scrollController,
-                  padding: const EdgeInsets.fromLTRB(16, 12, 16, 28),
+                  padding: const EdgeInsets.fromLTRB(16, 14, 16, 28),
                   children: [
-                    _GroupHeader(title: '浏览器一键授权', color: p.textSecondary),
+                    _GroupHeader(title: '浏览器一键授权', color: p.textTertiary),
                     const SizedBox(height: 8),
-                    for (final spec in oauthList) ...[
-                      _PlatformOptionTile(
-                        spec: spec,
-                        disabled: controller.activeAuthSession != null,
-                        actionLabel: '授权',
-                        onTap: () {
-                          Navigator.of(ctx).pop();
-                          controller.startLogin(spec.id);
-                        },
-                        onManualTap: spec.allowManualFallback
-                            ? () {
-                                Navigator.of(ctx).pop();
-                                showCredentialDialog(
-                                  context,
-                                  controller: controller,
-                                  spec: spec,
-                                );
-                              }
-                            : null,
-                      ),
-                      const SizedBox(height: 8),
-                    ],
-                    const SizedBox(height: 10),
+                    _GroupedPlatformCard(
+                      specs: oauthList,
+                      disabledWhenAuthActive: controller.activeAuthSession != null,
+                      actionLabel: '授权',
+                      onTap: (spec) {
+                        Navigator.of(ctx).pop();
+                        controller.startLogin(spec.id);
+                      },
+                      onManualTap: (spec) {
+                        Navigator.of(ctx).pop();
+                        showCredentialDialog(
+                          context,
+                          controller: controller,
+                          spec: spec,
+                        );
+                      },
+                    ),
+                    const SizedBox(height: 18),
                     _GroupHeader(
                       title: '凭据录入（Token / Cookie）',
-                      color: p.textSecondary,
+                      color: p.textTertiary,
                     ),
                     const SizedBox(height: 8),
-                    for (final spec in manualList) ...[
-                      _PlatformOptionTile(
-                        spec: spec,
-                        disabled: false,
-                        actionLabel: '添加',
-                        onTap: () {
-                          Navigator.of(ctx).pop();
-                          showCredentialDialog(
-                            context,
-                            controller: controller,
-                            spec: spec,
-                          );
-                        },
-                      ),
-                      const SizedBox(height: 8),
-                    ],
+                    _GroupedPlatformCard(
+                      specs: manualList,
+                      disabledWhenAuthActive: false,
+                      actionLabel: '录入',
+                      onTap: (spec) {
+                        Navigator.of(ctx).pop();
+                        showCredentialDialog(
+                          context,
+                          controller: controller,
+                          spec: spec,
+                        );
+                      },
+                    ),
                   ],
                 ),
               ),
@@ -178,8 +170,61 @@ class _GroupHeader extends StatelessWidget {
   }
 }
 
-class _PlatformOptionTile extends StatelessWidget {
-  const _PlatformOptionTile({
+class _GroupedPlatformCard extends StatelessWidget {
+  const _GroupedPlatformCard({
+    required this.specs,
+    required this.disabledWhenAuthActive,
+    required this.actionLabel,
+    required this.onTap,
+    this.onManualTap,
+  });
+
+  final List<ProviderSpec> specs;
+  final bool disabledWhenAuthActive;
+  final String actionLabel;
+  final ValueChanged<ProviderSpec> onTap;
+  final ValueChanged<ProviderSpec>? onManualTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = Palette.of(context);
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: p.surfaceAlt.withValues(alpha: 0.45),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: p.divider.withValues(alpha: 0.7), width: 0.8),
+      ),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(16),
+        child: Column(
+          children: [
+            for (var i = 0; i < specs.length; i++) ...[
+              if (i > 0)
+                Divider(
+                  height: 1,
+                  indent: 58,
+                  endIndent: 14,
+                  color: p.divider,
+                ),
+              _PlatformRow(
+                spec: specs[i],
+                disabled: disabledWhenAuthActive,
+                actionLabel: actionLabel,
+                onTap: () => onTap(specs[i]),
+                onManualTap: specs[i].allowManualFallback && onManualTap != null
+                    ? () => onManualTap!(specs[i])
+                    : null,
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _PlatformRow extends StatelessWidget {
+  const _PlatformRow({
     required this.spec,
     required this.disabled,
     required this.actionLabel,
@@ -197,92 +242,83 @@ class _PlatformOptionTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final p = Palette.of(context);
     return Opacity(
-      opacity: disabled ? 0.55 : 1.0,
-      child: Material(
-        color: p.surfaceAlt.withValues(alpha: 0.65),
-        borderRadius: BorderRadius.circular(14),
-        child: InkWell(
-          onTap: disabled
-              ? null
-              : () {
-                  HapticFeedback.selectionClick();
-                  onTap();
-                },
-          borderRadius: BorderRadius.circular(14),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
-            child: Row(
-              children: [
-                Container(
-                  width: 36,
-                  height: 36,
-                  decoration: BoxDecoration(
-                    color: spec.badgeColor.withValues(alpha: 0.14),
-                    borderRadius: BorderRadius.circular(10),
-                  ),
-                  alignment: Alignment.center,
-                  child: Text(
-                    spec.shortName.characters.first,
-                    style: TextStyle(
-                      fontSize: 15,
-                      fontWeight: FontWeight.w700,
-                      color: spec.badgeColor,
-                    ),
+      opacity: disabled ? 0.5 : 1.0,
+      child: InkWell(
+        onTap: disabled
+            ? null
+            : () {
+                HapticFeedback.selectionClick();
+                onTap();
+              },
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+          child: Row(
+            children: [
+              Container(
+                width: 34,
+                height: 34,
+                decoration: BoxDecoration(
+                  color: p.surface,
+                  borderRadius: BorderRadius.circular(10),
+                  border: Border.all(color: p.divider.withValues(alpha: 0.8)),
+                ),
+                alignment: Alignment.center,
+                child: Text(
+                  spec.shortName.characters.first,
+                  style: TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600,
+                    color: p.textPrimary,
                   ),
                 ),
-                const SizedBox(width: 11),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        spec.title,
-                        style: AppType.body.copyWith(
-                          fontWeight: FontWeight.w600,
-                          color: p.textPrimary,
-                        ),
+              ),
+              const SizedBox(width: 11),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      spec.title,
+                      style: AppType.body.copyWith(
+                        fontWeight: FontWeight.w600,
+                        color: p.textPrimary,
                       ),
-                      const SizedBox(height: 1),
-                      Text(
-                        spec.subtitle,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: AppType.caption.copyWith(color: p.textSecondary),
-                      ),
-                    ],
-                  ),
-                ),
-                if (onManualTap != null)
-                  IconButton(
-                    tooltip: '手动粘贴凭据',
-                    visualDensity: VisualDensity.compact,
-                    icon: Icon(
-                      Icons.key_rounded,
-                      size: 18,
-                      color: p.textSecondary,
                     ),
-                    onPressed: onManualTap,
-                  ),
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 10,
-                    vertical: 5,
-                  ),
-                  decoration: BoxDecoration(
-                    color: spec.badgeColor.withValues(alpha: 0.12),
-                    borderRadius: BorderRadius.circular(999),
-                  ),
-                  child: Text(
-                    actionLabel,
-                    style: TextStyle(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w600,
-                      color: spec.badgeColor,
+                    const SizedBox(height: 1),
+                    Text(
+                      spec.subtitle,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppType.caption.copyWith(color: p.textSecondary),
                     ),
-                  ),
+                  ],
                 ),
-              ],
-            ),
+              ),
+              if (onManualTap != null)
+                IconButton(
+                  tooltip: '手动粘贴凭据',
+                  visualDensity: VisualDensity.compact,
+                  icon: Icon(
+                    Icons.key_rounded,
+                    size: 17,
+                    color: p.textTertiary,
+                  ),
+                  onPressed: onManualTap,
+                ),
+              Text(
+                actionLabel,
+                style: AppType.caption.copyWith(
+                  fontWeight: FontWeight.w600,
+                  color: p.brand,
+                ),
+              ),
+              const SizedBox(width: 2),
+              Icon(
+                Icons.chevron_right_rounded,
+                size: 18,
+                color: p.textTertiary,
+              ),
+            ],
           ),
         ),
       ),

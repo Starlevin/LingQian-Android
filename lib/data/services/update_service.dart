@@ -109,7 +109,7 @@ class ReleaseInfo {
 }
 
 class UpdateService {
-  static const String currentVersionString = '0.5.1';
+  static const String currentVersionString = '0.5.2';
   static const String repoOwner = 'Starlevin';
   static const String repoName = 'LingQian-Android';
   static const MethodChannel _channel =
@@ -221,7 +221,7 @@ class UpdateService {
     }
   }
 
-  /// Fetches GitHub's /releases/expanded_assets/<tag> HTML snippet (not subject to REST API rate limit).
+  /// Fetches GitHub's `/releases/expanded_assets/<tag>` HTML snippet (not subject to REST API rate limit).
   Future<(String, String)?> _fetchExpandedAssetsApk(String tag) async {
     final uri = Uri.https(
       'github.com',
