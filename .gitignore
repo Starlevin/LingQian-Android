@@ -1,32 +1,39 @@
-# Gradle, Android Studio and local state
+# Miscellaneous
+*.class
+*.log
+*.pyc
+*.swp
+.DS_Store
+.atom/
+.buildlog/
+.history
+.svn/
+.swiftpm/
+migrate_working_dir/
+
+# IntelliJ / Android Studio / Gradle
+*.iml
+*.ipr
+*.iws
+.idea/
 .gradle/
 .gradle-user/
 .kotlin/
-.idea/
-*.iml
-local.properties
-**/build/
-build/
-*.log
-.DS_Store
-Thumbs.db
-
-# Android signing and private account data
+**/local.properties
+**/key.properties
 *.jks
 *.keystore
-*.p12
-*.pem
-*.key
-*.mobileprovision
-*.env
-.env*
-secrets.properties
-**/credentials.json
-**/auth.json
 
-# Binary outputs live in GitHub Releases, not in the source tree
+# Flutter / Dart
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+.packages
+.pub-cache/
+.pub/
+build/
 dist/
-*.apk
-*.aab
-*.apks
-*.zip
+coverage/
+
+# Exceptions
+!gradle/wrapper/gradle-wrapper.jar
